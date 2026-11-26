@@ -18,3 +18,57 @@ void Client::connect()
 	}
 
 }
+
+void Client::input()
+{
+
+	while (running)
+	{
+		std::string str;
+		std::getline(std::cin, str);
+		std::cin.clear();
+
+		if (connected)
+		{
+			socket->send(reinterpret_cast<char*>(str.data()), str.length());
+		}
+	
+	}
+
+}
+
+void Client::run()
+{
+	running = true;
+	std::thread input_thread([&] {input(); });
+	input_thread.detach();
+
+	while (running)
+	{
+		char static_buffer[1028];
+		while (connected)
+		{
+			std::size_t received;
+			sf::Socket::Status status = socket->receive(static_buffer, 1028, received);
+
+			if (status == sf::Socket::Status::Disconnected)
+			{
+				connected = false;
+				std::cout << "Clean disconnect\n";
+				socket->disconnect();
+				break;
+			}
+			else
+			{
+				//treat all data as string and append null terminator
+				if (received < 1028) static_buffer[received] = '\0';
+				std::cout << static_buffer << std::endl;
+			}
+		
+		}
+	
+
+	
+	
+	}
+}
