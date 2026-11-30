@@ -15,41 +15,44 @@ void Server::init()
 
 void Server::run()
 {
+	std::thread run_thread([&] {
 
-	running = true;
-	std::thread input_thread([&] {input(); });
-	input_thread.detach();
-	
-	while (running)
-	{
-		sf::TcpSocket& c_sock = *connections.emplace_back(std::make_unique<sf::TcpSocket>());
+		running = true;
+		std::thread input_thread([&] {input(); });
+		input_thread.detach();
 
-		if (listener->accept(c_sock) != sf::Socket::Status::Done)
+		while (running)
 		{
-			connections.pop_back();
-			std::cout << "connection failed to server side\n";
-			continue;
-		}
+			sf::TcpSocket& c_sock = *connections.emplace_back(std::make_unique<sf::TcpSocket>());
 
-		std::cout << "Client connected @ " << c_sock.getRemotePort() << std::endl;
-
-
-		// Create a thread that listens to the connected socket, contructed inside the workders vector 
-		workers.emplace_back([&] {
-			listen(c_sock);
-			std::cout << "Disconnect detected\n";
-			std::lock_guard<std::mutex> lck(mutex); // guard access to connection vector
-
-			for (int i = 0; i < connections.size(); i++)
+			if (listener->accept(c_sock) != sf::Socket::Status::Done)
 			{
-				if (connections[i]->getRemotePort() == c_sock.getRemotePort())
-				{
-					connections.erase(std::next(connections.begin(), i));
-					break;
-				}
+				connections.pop_back();
+				std::cout << "connection failed to server side\n";
+				continue;
 			}
-			});
-	}
+
+			std::cout << "Client connected @ " << c_sock.getRemotePort() << std::endl;
+
+
+			// Create a thread that listens to the connected socket, contructed inside the workders vector 
+			workers.emplace_back([&] {
+				listen(c_sock);
+				std::cout << "Disconnect detected\n";
+				std::lock_guard<std::mutex> lck(mutex); // guard access to connection vector
+
+				for (int i = 0; i < connections.size(); i++)
+				{
+					if (connections[i]->getRemotePort() == c_sock.getRemotePort())
+					{
+						connections.erase(std::next(connections.begin(), i));
+						break;
+					}
+				}
+				});
+		}
+		});
+		run_thread.detach();
 }
 
 
