@@ -217,3 +217,9 @@ void Board::endTurn()
         current_turn = 0;
     }
 }
+
+void moveByCoords()
+{
+
+
+}
