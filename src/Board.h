@@ -21,7 +21,6 @@ public:
 	void mouseButtonReleased(const sf::Event::MouseButtonReleased* event);
 	void mouseMoved(const sf::Event::MouseMoved* event);
 	void endTurn();
-	void moveByCoords();
 
 private:
 	sf::RenderWindow& window;

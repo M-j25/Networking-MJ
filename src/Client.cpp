@@ -1,17 +1,4 @@
 #include "Client.h"
-#include "Board.h"
-
-Client::Client(std::shared_ptr<Board> _board) : board(_board)
-{
-
-}
-
-Client::~Client()
-{
-
-}
-
-
 
 void Client::connect()
 {
@@ -50,49 +37,6 @@ void Client::input()
 
 }
 
-sf::Packet Client::packData(std::string _string = "", sf::Vector2f _origin = { -1,-1 }, sf::Vector2f _destination = { -1,-1 }) const
-{
-	sf::Packet packet;
-	packet << _string << _origin.x << _origin.y << _destination.x << _destination.y;
-	return packet;
-
-
-	if (string.length() > 0)
-	{
-		std::cout << string << std::endl;
-
-	}
-}
-
-void Client::unpackData(sf::Packet _packet, std::string& _string, sf::Vector2f& _origin, sf::Vector2f& _destination)
-{
-	_packet >> _string >> _origin.x >> _origin.y >> _destination.x >> _destination.y;
-
-	sf::Packet packet;
-	sf::Socket::Status status = socket->receive(packet);
-
-	
-
-	unpackData(packet, string, origin, destination);
-
-
-	std::string str;
-	std::getline(std::cin, str);
-	std::cin.clear();
-
-	//sf::Packet packet = packData(str);
-
-
-	if(connected)
-	{
-		i_socket.send(packet);
-	
-	}
-
-	//unpackData(packet, string, origin, destination);
-
-}
-
 void Client::run()
 {
 	std::thread run_thread([&] {
@@ -128,10 +72,7 @@ void Client::run()
 
 
 		}
-
 	});
-
 	run_thread.detach();
-
 
 }

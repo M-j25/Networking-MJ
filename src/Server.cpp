@@ -1,16 +1,4 @@
 #include "Server.h"
-#include "board.h"
-
-Server::Server(std::shared_ptr<Board> _board) : board(_board)
-{
-
-}
-
-Server::~Server()
-{
-
-
-}
 
 void Server::init() 
 {
@@ -132,52 +120,3 @@ void Server::relay(std::string buffer, sf::TcpSocket& c_socket)
 	}
 
 }
-
-sf::Packet Server::packData(std::string _string = "", sf::Vector2f _origin = { -1,-1 }, sf::Vector2f _destination = { -1,-1 }) const
-{
-	sf::Packet packet;
-	packet << _string << _origin.x << _origin.y << _destination.x << _destination.y;
-	return packet;
-
-	if (string.length() > 0)
-	{
-		std::cout << string << std::endl;
-	
-	}
-	if (origin.x >= 0 && destination.x >= 0)
-	{
-		//	std::lock_guard<std::mutex> lck(board_mutex);
-		//	board->moveByCoords(origin, destination);
-	}
-
-	
-}
-
-void Server::unpackData(sf::Packet _packet, std::string& _string, sf::Vector2f& _origin, sf::Vector2f& _destination)
-{
-	_packet >> _string >> _origin.x >> _origin.y >> _destination.x >> _destination.y;
-
-	sf::Packet packet;
-	sf::Socket::Status status = socket->receive(packet);
-
-	std::string str;
-	std::getline(std::cin, str);
-	std::cin.clear();
-
-	//sf::Packet packet = packData(str);
-
-
-	if (connected)
-	{
-		i_socket.send(packet);
-	}
-
-	
-	//unpackData(packet, string, origin, destination);
-
-
-	
-
-	
-}
-
