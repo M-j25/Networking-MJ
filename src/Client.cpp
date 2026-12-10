@@ -1,4 +1,37 @@
 #include "Client.h"
+#include "Board.h";
+
+Client::Client()
+{
+
+}
+Client::Client(std::shared_ptr<Board> _board) : board(_board)
+{
+
+}
+
+Client::~Client()
+{
+
+}
+
+sf::Packet Client::packData(std::string _string, sf::Vector2f _origin, sf::Vector2f _destination) const
+{
+	sf::Packet packet;
+	packet << _string << _origin.x << _origin.y << _destination.x << _destination.y;
+	return packet;
+}
+
+void Client::unpackData(sf::Packet _packet, std::string& _string, sf::Vector2f& _origin, sf::Vector2f& _destination)
+{
+	_packet >> _string >> _origin.x >> _origin.y >> _destination.x >> _destination.y;
+
+	
+
+}
+
+
+
 
 void Client::connect()
 {
@@ -47,6 +80,7 @@ void Client::run()
 		while (running)
 		{
 			char static_buffer[1028];
+			sf::Packet packet;
 			while (connected)
 			{
 				std::size_t received;
@@ -61,6 +95,22 @@ void Client::run()
 				}
 				else
 				{
+
+					std::string string;
+					sf::Vector2f origin;
+					sf::Vector2f destination;
+					unpackData(packet, string, origin, destination);
+					if(string.length() > 0)
+					{
+						std::cout << string << std::endl;
+					}
+					if(origin.x >=0 && destination.x >= 0)
+					{
+						//board->moveByCoords(origin, destination);
+					
+					}
+
+
 					//treat all data as string and append null terminator
 					if (received < 1028) static_buffer[received] = '\0';
 					std::cout << static_buffer << std::endl;

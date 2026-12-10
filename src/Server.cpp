@@ -1,5 +1,21 @@
 #include "Server.h"
+#include "board.h";
 
+Server::Server()
+{
+
+}
+
+Server::Server(std::shared_ptr<Board> _board) : board(_board)
+{
+
+}
+
+Server::~Server()
+{
+
+
+}
 void Server::init() 
 {
 	if(listener == nullptr)
@@ -81,12 +97,15 @@ void Server::listen(sf::TcpSocket& c_socket)
 	// keep socket active until connection is no longer valid
 	bool continue_receiving = true;
 
+	sf::Packet packet;
+	std::size_t recieved;
+
 	char data[1028];
 	std::size_t received;
 
 	while (continue_receiving)
 	{
-		sf::Socket::Status status = c_socket.receive(data, 1028, received);
+		sf::Socket::Status status = c_socket.receive(data, 1028, received); //packet
 
 		if(status == sf::Socket::Status::Disconnected)
 		{
@@ -94,8 +113,27 @@ void Server::listen(sf::TcpSocket& c_socket)
 			std::cout << "Disconnected\n";
 		}
 
+		relay(data, c_socket); //packett);
+		std::lock_guard<std::mutex> lck(mutex);
+		std::string string;
+		sf::Vector2f origin;
+		sf::Vector2f destination;
+		unpackData(packet, string, origin, destination);
+
+		if(string.length() > 0)
+		{
+			std::cout << string << std::endl;
+		
+		}
+		if(origin.x >= 0 &&destination.x >0)
+		{
+			//board->moveByCoords(origin, destination);
+		
+		}
+
 		if (received < 1028) { data[received] = '\0'; }
-		relay(data, c_socket);
+
+		//relay(data, c_socket);
 
 		std::cout << reinterpret_cast<char*>(data) << std::endl;
 	
@@ -120,3 +158,24 @@ void Server::relay(std::string buffer, sf::TcpSocket& c_socket)
 	}
 
 }
+
+sf::Packet Server::packData(std::string _string, sf::Vector2f _origin, sf::Vector2f _destination) const
+{
+	sf::Packet packet;
+	packet << _string << _origin.x << _origin.y << _destination.x << _destination.y;
+	return packet;
+
+
+
+}
+
+void Server::unpackData(sf::Packet _packet, std::string& _string, sf::Vector2f& _origin, sf::Vector2f& _destination)
+{
+	_packet >> _string >> _origin.x >> _origin.y >> _destination.x >> _destination.y;
+
+
+
+
+
+}
+

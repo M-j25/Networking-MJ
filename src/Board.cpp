@@ -217,3 +217,12 @@ void Board::endTurn()
         current_turn = 0;
     }
 }
+
+void Board::moveByCoords(sf::Vector2f _origin, sf::Vector2f _destination)
+{
+    Tile& _tile = *grid[_destination.x + (_destination.y * grid_size.x)];
+    grid[_origin.x + (_origin.y * grid_size.x)].get()->movePiece(_tile);
+    endTurn();
+    std::cout << "Moved\n";
+
+}
