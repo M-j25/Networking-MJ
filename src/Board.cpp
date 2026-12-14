@@ -99,7 +99,7 @@ std::vector<Move> Board::update()
 
 void Board::moveByCoords(sf::Vector2f _origin, sf::Vector2f _destination)
 {
-    Tile& _tile = *grid[_destination.x + (_destination.y * grid_size.x)]; /////this line isnt getting origin or destination data.. (this was a nullptr?)
+    Tile& _tile = *grid[_destination.x + (_destination.y * grid_size.x)];
     grid[_origin.x + (_origin.y * grid_size.x)]->movePiece(_tile);
     endTurn();
     std::cout << "Moved\n";
@@ -110,9 +110,26 @@ void Board::mouseButtonPressed(const sf::Event::MouseButtonPressed* event)
 {
     if (hover_tile != nullptr && hover_tile->getPiece() != nullptr)
     {
-        if (hover_tile->getPiece()->getPlayerID() == current_turn)
+        if (hover_tile->getPiece()->getPlayerID() == current_turn && player_number == current_turn)
         {
             hover_tile->clicked(event, held_piece);
+
+            //if(player_number = 0)
+            //{
+            //    player_number++;
+            //    hover_tile->clicked(event, held_piece);
+            //    
+            //}
+            //if (player_number = 1) 
+            //{
+            //    player_number - 1;
+            //    hover_tile->clicked(event, held_piece);
+            //}
+            //else 
+            //{
+            //}
+           
+            
         }
     }
 }
@@ -234,6 +251,8 @@ void Board::render()
     {
         window.draw(held_piece->getSprite());
     }
+
+    std::cout << player_number << std::endl;
 }
 
 void Board::endTurn()
@@ -245,3 +264,8 @@ void Board::endTurn()
     }
 }
 
+void Board::setPlayerNum(int _player_number)
+{
+    player_number = _player_number;
+
+}

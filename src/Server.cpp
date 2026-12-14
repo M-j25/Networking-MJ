@@ -67,6 +67,18 @@ void Server::run()
 }
 
 
+void Server::CheckplayerCount()
+{
+	int player = 0;
+	board->setPlayerNum(0);
+
+	for (std::unique_ptr<sf::TcpSocket>& connection : connections)
+	{
+		player++;
+		sf::Packet temp = packData("", {-1,-1}, {-1,-1}, player);
+		connection->send(temp);
+	}
+}
 
 
 
@@ -100,7 +112,7 @@ void Server::listen(sf::TcpSocket& c_socket)
 
 	while (continue_receiving)
 	{
-		sf::Socket::Status status = c_socket.receive(data, 1028, received); //packet
+		sf::Socket::Status status = c_socket.receive(packet); //packet
 
 		if(status == sf::Socket::Status::Disconnected)
 		{
@@ -108,31 +120,25 @@ void Server::listen(sf::TcpSocket& c_socket)
 			std::cout << "Disconnected\n";
 		}
 
-		relay(data, c_socket); //packett);
+		relay(packet,c_socket);
 		std::lock_guard<std::mutex> lck(mutex);
 		std::string string;
 		sf::Vector2f origin;
 		sf::Vector2f destination;
-		unpackData(packet, string, origin, destination);
+		int player_numC;
+		unpackData(packet, string, origin, destination, player_numC);
 
 		if(string.length() > 0)
 		{
-			std::cout << string << std::endl;
+			//std::cout << string << std::endl;
 		
 		}
-		if(origin.x >= 0 &&destination.x >0)
+		if (origin.x >= 0 && destination.x >= 0)
 		{
 			std::lock_guard<std::mutex> lck(board_mutex);
 			board->moveByCoords(origin, destination);
-		
+
 		}
-
-		if (received < 1028) { data[received] = '\0'; }
-
-		//relay(data, c_socket);
-
-		std::cout << reinterpret_cast<char*>(data) << std::endl;
-	
 	}
 
 	c_socket.disconnect();
@@ -155,19 +161,44 @@ void Server::relay(std::string buffer, sf::TcpSocket& c_socket)
 
 }
 
-sf::Packet Server::packData(std::string _string, sf::Vector2f _origin, sf::Vector2f _destination) const
+void Server::relay(sf::Packet _packet, sf::TcpSocket& c_socket)
+{
+	std::string string;
+	sf::Vector2f origin;
+	sf::Vector2f destination;
+	int player_numC;
+	unpackData(_packet, string, origin, destination, player_numC);
+
+
+	std::lock_guard<std::mutex> lck(mutex);
+	int player_turn = 0;
+
+	for (std::unique_ptr<sf::TcpSocket>& connection : connections)
+	{
+		if (connection->getRemotePort() != c_socket.getRemotePort())
+		{
+			player_turn++;
+			sf::Packet temp = packData(string, origin, destination, player_turn);
+			connection->send(temp);
+		}
+
+	}
+
+}
+
+sf::Packet Server::packData(std::string _string, sf::Vector2f _origin, sf::Vector2f _destination, int player_turn) const
 {
 	sf::Packet packet;
-	packet << _string << _origin.x << _origin.y << _destination.x << _destination.y;
+	packet << _string << _origin.x << _origin.y << _destination.x << _destination.y << player_turn;
 	return packet;
 
 
 
 }
 
-void Server::unpackData(sf::Packet _packet, std::string& _string, sf::Vector2f& _origin, sf::Vector2f& _destination)
+void Server::unpackData(sf::Packet _packet, std::string& _string, sf::Vector2f& _origin, sf::Vector2f& _destination, int &player_turn)
 {
-	_packet >> _string >> _origin.x >> _origin.y >> _destination.x >> _destination.y;
+	_packet >> _string >> _origin.x >> _origin.y >> _destination.x >> _destination.y >> player_turn;
 
 }
 

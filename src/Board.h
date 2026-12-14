@@ -29,6 +29,7 @@ public:
 	void mouseMoved(const sf::Event::MouseMoved* event);
 	void endTurn();
 	void moveByCoords(sf::Vector2f _origin, sf::Vector2f _destination);
+	void setPlayerNum(int _player_number);
 
 
 
@@ -61,6 +62,8 @@ private:
 	std::vector<Move> moves;
 
 	int current_turn;
+
+	int player_number =0;
 
 	
 };

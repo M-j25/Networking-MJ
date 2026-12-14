@@ -9,25 +9,22 @@ Client::~Client()
 
 }
 
-sf::Packet Client::packData(std::string _string, sf::Vector2f _origin, sf::Vector2f _destination) const
+sf::Packet Client::packData(std::string _string, sf::Vector2f _origin, sf::Vector2f _destination, int player_turn) const
 {
 	sf::Packet packet;
-	packet << _string << _origin.x << _origin.y << _destination.x << _destination.y;
+	packet << _string << _origin.x << _origin.y << _destination.x << _destination.y << player_turn;
 	return packet;
+	
 }
 
-void Client::unpackData(sf::Packet _packet, std::string& _string, sf::Vector2f& _origin, sf::Vector2f& _destination)
+void Client::unpackData(sf::Packet _packet, std::string& _string, sf::Vector2f& _origin, sf::Vector2f& _destination, int &player_turn)
 {
-	_packet >> _string >> _origin.x >> _origin.y >> _destination.x >> _destination.y;
+	_packet >> _string >> _origin.x >> _origin.y >> _destination.x >> _destination.y >> player_turn;
 
-	
 
 }
 void Client::send_move(sf::Packet _packet)
 {
-	//sf::Packet packet;
-	//packet = _packet;
-
 
 	if (connected)
 	{
@@ -53,7 +50,7 @@ void Client::connect()
 	}
 	else 
 	{
-		std::cout << "failed to connect to 127.0.0.1::53000\n";
+		std::cout << "faled to connect to 127.0.0.1::53000\n";
 	}
 
 }
@@ -90,7 +87,7 @@ void Client::run()
 			while (connected)
 			{
 				std::size_t received;
-				sf::Socket::Status status = socket->receive(static_buffer, 1028, received);
+				sf::Socket::Status status = socket->receive(packet);
 
 				if (status == sf::Socket::Status::Disconnected)
 				{
@@ -105,15 +102,26 @@ void Client::run()
 					std::string string;
 					sf::Vector2f origin;
 					sf::Vector2f destination;
-					unpackData(packet, string, origin, destination);
+					int player_numC;
+					unpackData(packet, string, origin, destination, player_numC);
 					if(string.length() > 0)
 					{
 						std::cout << string << std::endl;
 					}
 
 					//treat all data as string and append null terminator
-					if (received < 1028) static_buffer[received] = '\0';
-					std::cout << static_buffer << std::endl;
+					//if (received < 1028) static_buffer[received] = '\0';
+					//std::cout << static_buffer << std::endl;
+
+					if (origin.x != -1)
+					{
+						board.get()->moveByCoords(origin, destination);
+					}
+					if (player_numC != -1) 
+					{
+						board.get()->setPlayerNum(player_numC);
+					}
+
 				}
 
 			}

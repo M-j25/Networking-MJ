@@ -48,6 +48,10 @@ bool Game::init()
 
 void Game::update(float dt)
 {
+    if (server != nullptr)
+    {
+        server->CheckplayerCount();
+    }
     std::vector<Move> moves = board->update();
     if (!moves.empty())
     {
@@ -55,11 +59,14 @@ void Game::update(float dt)
         {
             sf::Packet packet = server->packData("", moves.back().origin, moves.back().destination);
             server->send_move(packet);
+           
         }
-        else if (client != nullptr)
+        if (client != nullptr)
         {
             sf::Packet packet = client->packData("", moves.back().origin, moves.back().destination);
             client->send_move(packet);
+          
+       
         }
     
     }
@@ -86,6 +93,7 @@ void Game::mouseButtonPressed(const sf::Event::MouseButtonPressed* event)
             server = std::make_unique<Server>(board);
             server->init();
             server->run();
+           
         }
         else if (join_button->getGlobalBounds().contains(sf::Vector2f(event->position)))
         {
@@ -94,6 +102,7 @@ void Game::mouseButtonPressed(const sf::Event::MouseButtonPressed* event)
             client = std::make_unique<Client>(board);
             client->connect();
             client->run();
+            
         }
 
     }

@@ -15,8 +15,8 @@ public:
 	Client(std::shared_ptr<Board> _board);
 	~Client();
 
-	sf::Packet packData(std::string _string = "", sf::Vector2f _origin = { -1,-1 }, sf::Vector2f _destination = { -1,-1 }) const;
-	void unpackData(sf::Packet _packet, std::string& _string, sf::Vector2f& _origin, sf::Vector2f& _destination);
+	sf::Packet packData(std::string _string = "", sf::Vector2f _origin = { -1,-1 }, sf::Vector2f _destination = { -1,-1 }, int player_turn = -1) const;
+	void unpackData(sf::Packet _packet, std::string& _string, sf::Vector2f& _origin, sf::Vector2f& _destination, int &player_turn);
 	void connect();
 	void input();
 	void run();
