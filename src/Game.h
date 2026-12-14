@@ -39,13 +39,7 @@ class Game
 		GAME,
 	}; 
 
-struct Move
-{
-public:
-	sf::Vector2f origin;
-	sf::Vector2f destination;
-
-};
+	
 
 };
 

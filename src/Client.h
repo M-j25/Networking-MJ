@@ -20,12 +20,15 @@ public:
 	void connect();
 	void input();
 	void run();
+	void send_move(sf::Packet _packet);
 	std::atomic<bool> running = false;
 	std::atomic<bool> connected = false;
 
 private:
 	std::unique_ptr<sf::TcpSocket> socket;
 	std::shared_ptr<Board> board;
+	
+
 
 
 

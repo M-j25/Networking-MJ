@@ -7,11 +7,6 @@ Board::Board(sf::RenderWindow& _window) : window(_window)
     current_turn = 0;
 }
 
-void Board::update()
-{
-
-}
-
 void Board::init()
 {
     sf::Vector2u window_size = window.getSize();
@@ -87,6 +82,31 @@ void Board::init()
 
     //Start at turn 0, players will go in order from lowest to highest position in the players vector
     current_turn = 0;
+}
+
+
+std::vector<Move> Board::update()
+{
+    //std::vector<Move> to_send;
+
+    std::vector<Move> to_send;
+    if (!moves.empty())
+    {
+        to_send.emplace_back(moves.back());
+        moves.clear();
+
+    }
+    return to_send;
+
+}
+
+void Board::moveByCoords(sf::Vector2f _origin, sf::Vector2f _destination)
+{
+    Tile& _tile = *grid[_destination.x + (_destination.y * grid_size.x)]; /////this line isnt getting origin or destination data.. (this was a nullptr?)
+    grid[_origin.x + (_origin.y * grid_size.x)].get()->movePiece(_tile);
+    endTurn();
+    std::cout << "Moved\n";
+
 }
 
 void Board::mouseButtonPressed(const sf::Event::MouseButtonPressed* event)
@@ -218,11 +238,3 @@ void Board::endTurn()
     }
 }
 
-void Board::moveByCoords(sf::Vector2f _origin, sf::Vector2f _destination)
-{
-    Tile& _tile = *grid[_destination.x + (_destination.y * grid_size.x)];
-    grid[_origin.x + (_origin.y * grid_size.x)].get()->movePiece(_tile);
-    endTurn();
-    std::cout << "Moved\n";
-
-}

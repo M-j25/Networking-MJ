@@ -29,7 +29,19 @@ void Client::unpackData(sf::Packet _packet, std::string& _string, sf::Vector2f& 
 	
 
 }
+void Client::send_move(sf::Packet _packet)
+{
+	sf::Packet packet;
+	packet = _packet;
 
+
+	if (connected)
+	{
+		socket->send(packet);
+
+	}
+
+}
 
 
 
@@ -104,12 +116,6 @@ void Client::run()
 					{
 						std::cout << string << std::endl;
 					}
-					if(origin.x >=0 && destination.x >= 0)
-					{
-						//board->moveByCoords(origin, destination);
-					
-					}
-
 
 					//treat all data as string and append null terminator
 					if (received < 1028) static_buffer[received] = '\0';

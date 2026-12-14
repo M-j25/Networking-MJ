@@ -9,6 +9,13 @@ enum Colour // This ordering is important!
 	RED,
 	BLACK
 };
+struct Move
+{
+public:
+	sf::Vector2f origin;
+	sf::Vector2f destination;
+
+};
 
 class Board
 {
@@ -16,12 +23,14 @@ public:
 	Board(sf::RenderWindow& _window);
 	void init();
 	void render();
-	void update();
+	std::vector<Move>update();
 	void mouseButtonPressed(const sf::Event::MouseButtonPressed* event);
 	void mouseButtonReleased(const sf::Event::MouseButtonReleased* event);
 	void mouseMoved(const sf::Event::MouseMoved* event);
 	void endTurn();
 	void moveByCoords(sf::Vector2f _origin, sf::Vector2f _destination);
+
+
 
 private:
 	sf::RenderWindow& window;
@@ -49,5 +58,9 @@ private:
 	std::shared_ptr<Piece> held_piece = nullptr;
 	std::shared_ptr<Tile> hover_tile = nullptr;
 
+	std::vector<Board> moves;
+
 	int current_turn;
+
+	
 };
