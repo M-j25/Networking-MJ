@@ -58,7 +58,7 @@ private:
 	std::shared_ptr<Piece> held_piece = nullptr;
 	std::shared_ptr<Tile> hover_tile = nullptr;
 
-	std::vector<Board> moves;
+	std::vector<Move> moves;
 
 	int current_turn;
 

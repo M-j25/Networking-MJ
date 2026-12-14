@@ -87,14 +87,11 @@ void Board::init()
 
 std::vector<Move> Board::update()
 {
-    //std::vector<Move> to_send;
-
     std::vector<Move> to_send;
     if (!moves.empty())
     {
         to_send.emplace_back(moves.back());
         moves.clear();
-
     }
     return to_send;
 
@@ -103,7 +100,7 @@ std::vector<Move> Board::update()
 void Board::moveByCoords(sf::Vector2f _origin, sf::Vector2f _destination)
 {
     Tile& _tile = *grid[_destination.x + (_destination.y * grid_size.x)]; /////this line isnt getting origin or destination data.. (this was a nullptr?)
-    grid[_origin.x + (_origin.y * grid_size.x)].get()->movePiece(_tile);
+    grid[_origin.x + (_origin.y * grid_size.x)]->movePiece(_tile);
     endTurn();
     std::cout << "Moved\n";
 
@@ -146,7 +143,17 @@ void Board::mouseButtonReleased(const sf::Event::MouseButtonReleased* event)
             {
                 std::cout << "Piece moved from (" << piece->getOrigin().x << "," << piece->getOrigin().y
                     << ") to (" << piece->getDestination().x << "," << piece->getDestination().y << ")." << std::endl;
-                //If the piece has been placed, and it's not where it came from, end the turn
+
+                Move Move_piece;
+
+                Move_piece.origin.x = piece->getOrigin().x;
+                Move_piece.origin.y = piece->getOrigin().y;
+
+                Move_piece.destination.x = piece->getDestination().x;
+                Move_piece.destination.y = piece->getDestination().y;
+
+                moves.emplace_back(Move_piece);
+                
                 endTurn();
             }
         }
