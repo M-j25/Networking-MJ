@@ -9,12 +9,12 @@ enum Colour // This ordering is important!
 	RED,
 	BLACK
 };
+
 struct Move
 {
 public:
 	sf::Vector2f origin;
 	sf::Vector2f destination;
-
 };
 
 class Board
@@ -23,7 +23,7 @@ public:
 	Board(sf::RenderWindow& _window);
 	void init();
 	void render();
-	std::vector<Move>update();
+	std::vector<Move> update();
 	void mouseButtonPressed(const sf::Event::MouseButtonPressed* event);
 	void mouseButtonReleased(const sf::Event::MouseButtonReleased* event);
 	void mouseMoved(const sf::Event::MouseMoved* event);

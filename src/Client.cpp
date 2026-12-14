@@ -1,10 +1,4 @@
 #include "Client.h"
-#include "Board.h";
-
-Client::Client()
-{
-
-}
 Client::Client(std::shared_ptr<Board> _board) : board(_board)
 {
 
@@ -31,13 +25,13 @@ void Client::unpackData(sf::Packet _packet, std::string& _string, sf::Vector2f& 
 }
 void Client::send_move(sf::Packet _packet)
 {
-	sf::Packet packet;
-	packet = _packet;
+	//sf::Packet packet;
+	//packet = _packet;
 
 
 	if (connected)
 	{
-		socket->send(packet);
+		socket->send(_packet);
 
 	}
 

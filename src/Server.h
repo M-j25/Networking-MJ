@@ -5,14 +5,13 @@
 #include <iostream>
 #include <mutex>
 #include <memory>
-#include "Board.h";
+#include "Board.h"
 
 
 class Server
 {
 
 public:
-	Server();
 	Server(std::shared_ptr<Board> _board);
 	~Server();
 	void init();

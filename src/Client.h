@@ -11,7 +11,7 @@ class Client
 {
 
 public:
-	Client();
+
 	Client(std::shared_ptr<Board> _board);
 	~Client();
 

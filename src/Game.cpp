@@ -3,8 +3,7 @@
 #include "Tile.h"
 #include <iostream>
 
-Game::Game(sf::RenderWindow& game_window)
-  : window(game_window)
+Game::Game(sf::RenderWindow& game_window) : window(game_window)
 {
   
 }
@@ -84,7 +83,7 @@ void Game::mouseButtonPressed(const sf::Event::MouseButtonPressed* event)
         {
             game_state = GAME;
             std::cout << "Creating server.\n";
-            server = std::make_unique<Server>();
+            server = std::make_unique<Server>(board);
             server->init();
             server->run();
         }
@@ -92,7 +91,7 @@ void Game::mouseButtonPressed(const sf::Event::MouseButtonPressed* event)
         {
             game_state = GAME;
             std::cout << "Attempting to connect to server.\n";
-            client = std::make_unique<Client>();
+            client = std::make_unique<Client>(board);
             client->connect();
             client->run();
         }

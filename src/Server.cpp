@@ -1,10 +1,5 @@
 #include "Server.h"
-#include "board.h";
 
-Server::Server()
-{
-
-}
 
 Server::Server(std::shared_ptr<Board> _board) : board(_board)
 {
