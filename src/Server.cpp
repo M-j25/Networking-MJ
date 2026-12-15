@@ -26,11 +26,11 @@ void Server::init()
 
 void Server::run()
 {
-	std::thread run_thread([&] {
+	std::thread run_thread([&]{
 
-		running = true;
 		std::thread input_thread([&] {input(); });
-		input_thread.detach();
+		running = true;
+		
 
 		while (running)
 		{
@@ -61,9 +61,11 @@ void Server::run()
 					}
 				}
 				});
+			//input_thread.detach();
 		}
 		});
-		run_thread.detach();
+	run_thread.detach();
+	
 }
 
 
@@ -92,9 +94,14 @@ void Server::input()
 
 
 		std::lock_guard<std::mutex> lck(mutex);
+
+		sf::Packet packet = packData(str.data());
+
 		for (std::unique_ptr<sf::TcpSocket>& connection : connections)
 		{
-			connection->send(reinterpret_cast<char*>(str.data()), str.length());
+			connection->send(packet);
+			
+				//reinterpret_cast<char*>(str.data()), str.length());
 		}
 	}
 }
@@ -112,7 +119,7 @@ void Server::listen(sf::TcpSocket& c_socket)
 
 	while (continue_receiving)
 	{
-		sf::Socket::Status status = c_socket.receive(packet); //packet
+		sf::Socket::Status status = c_socket.receive(packet);
 
 		if(status == sf::Socket::Status::Disconnected)
 		{
@@ -121,6 +128,7 @@ void Server::listen(sf::TcpSocket& c_socket)
 		}
 
 		relay(packet,c_socket);
+		//relay(data, c_socket);
 		std::lock_guard<std::mutex> lck(mutex);
 		std::string string;
 		sf::Vector2f origin;
@@ -130,7 +138,7 @@ void Server::listen(sf::TcpSocket& c_socket)
 
 		if(string.length() > 0)
 		{
-			//std::cout << string << std::endl;
+			std::cout << string << std::endl;
 		
 		}
 		if (origin.x >= 0 && destination.x >= 0)

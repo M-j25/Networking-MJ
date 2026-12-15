@@ -50,7 +50,7 @@ void Client::connect()
 	}
 	else 
 	{
-		std::cout << "faled to connect to 127.0.0.1::53000\n";
+		std::cout << "failed to connect to 127.0.0.1::53000\n";
 	}
 
 }
@@ -63,12 +63,15 @@ void Client::input()
 		std::string str;
 		std::getline(std::cin, str);
 		std::cin.clear();
+		sf::Packet packet;
+
+		packet = packData(str.data());
 
 		if (connected)
 		{
-			socket->send(reinterpret_cast<char*>(str.data()), str.length());
+			socket->send(packet);
 		}
-	
+		//reinterpret_cast<char*>(str.data()), str.length()
 	}
 
 }
@@ -78,7 +81,7 @@ void Client::run()
 	std::thread run_thread([&] {
 		running = true;
 		std::thread input_thread([&] {input(); });
-		input_thread.detach();
+		
 
 		while (running)
 		{
@@ -88,6 +91,7 @@ void Client::run()
 			{
 				std::size_t received;
 				sf::Socket::Status status = socket->receive(packet);
+				//sf::Socket::Status status = socket->receive(static_buffer, 1028,received);
 
 				if (status == sf::Socket::Status::Disconnected)
 				{
@@ -130,7 +134,9 @@ void Client::run()
 
 
 		}
+		input_thread.detach();
 	});
 	run_thread.detach();
+
 
 }

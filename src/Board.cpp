@@ -113,21 +113,6 @@ void Board::mouseButtonPressed(const sf::Event::MouseButtonPressed* event)
         if (hover_tile->getPiece()->getPlayerID() == current_turn && player_number == current_turn)
         {
             hover_tile->clicked(event, held_piece);
-
-            //if(player_number = 0)
-            //{
-            //    player_number++;
-            //    hover_tile->clicked(event, held_piece);
-            //    
-            //}
-            //if (player_number = 1) 
-            //{
-            //    player_number - 1;
-            //    hover_tile->clicked(event, held_piece);
-            //}
-            //else 
-            //{
-            //}
            
             
         }
@@ -252,7 +237,7 @@ void Board::render()
         window.draw(held_piece->getSprite());
     }
 
-    std::cout << player_number << std::endl;
+    //std::cout << player_number << std::endl;
 }
 
 void Board::endTurn()
